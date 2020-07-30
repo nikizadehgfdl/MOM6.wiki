@@ -20,11 +20,28 @@ Currently this happens in the following call stack:
 
 ```
 ocean_model_init:
-  initialize_MOM:
+  initialize_MOM:(MOM.F90)
     MOM_initialize_fixed:
       open_boundary_config:
         initialize_segment_data:
           allocate(segment%field(segment%num_fields))
-          allocate/init src buffers for the fields to be read later	
+          _allocate/init src buffers for the fields to be read later_	
+    ... 
+    call_OBC_register
+    tracer_registry_init !this call only allocates CS%tracer_Reg 
+    ...
+    register_tracer(T&S)
+    register_temp_salt_segments
+    ...
+    call_tracer_register(tracer/MOM_tracer_flow_control.F90)
+      register_MOM_generic_tracer
+        setup CS%tracer_Reg
+     _At this point CS%tracer_Reg has all the tracers and can be queried._
+    ...
+    open_boundary_register_restarts
+
+    tracer_flow_control_init
 ```
 
+Note that the segment buffer initialization happens before the tracer registry so the external tracers are not yet registered to be queried. 
+We need to postpone the segment initialization for external tracers to after the call to  call_tracer_register in MOM.f90 above.
