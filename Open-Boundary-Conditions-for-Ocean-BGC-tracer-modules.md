@@ -1,7 +1,7 @@
 ## Design notes for querying OBGC modules for OBC properties of tracers
 We intend to query the OBGC modules for properties such as the boundary condition filenames and variables to be read for segment data.
 
-### Current Scheme
+### Current Scheme for getting the OBC parameters for external tracers
 Use MOM6 get_param mechanism to get the properties from MOM_override. 
 This could get tedious for 50 or so OBGC tracers in COBALT.
 E.g.,
@@ -11,8 +11,8 @@ E.g.,
 #override OBC_SEGMENT_003_DATA = "U=file:obcs.nc(u),V=file:obcs.nc(v),SSH=file:obcs.nc(zeta),TEMP=file:obcs.nc(temp),SALT=file:obcs.nc(salt),OBGC1=file:obgcs.nc(obgc1),OBGC2=file:obgcs.nc(obgc2),... 40 more"
 ```
 
-### Goal
-Query the OBGC modules for this info rather than read it from MOM_override. 
+### Goal: shift the burden to OBGC modules
+A set of subroutine calls in MOM6 to query the OBGC modules for this info rather than read it from MOM_override. 
 Ocean-BGC has its own mechanism to set these when tracers are added in source code and runtime override if necessary. 
  
 ### Challenges 
