@@ -5,10 +5,11 @@ We intend to query the OBGC modules for properties such as the boundary conditio
 Use MOM6 get_param mechanism to get the properties from MOM_override. 
 This could get tedious for 50 or so OBGC tracers in COBALT.
 E.g.,
+```
 #override OBC_SEGMENT_001_DATA = "U=file:obcs.nc(u),V=file:obcs.nc(v),SSH=file:obcs.nc(zeta),TEMP=file:obcs.nc(temp),SALT=file:obcs.nc(salt),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),... 40 more"
 #override OBC_SEGMENT_002_DATA = "U=file:obcs.nc(u),V=file:obcs.nc(v),SSH=file:obcs.nc(zeta),TEMP=file:obcs.nc(temp),SALT=file:obcs.nc(salt),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),... 40 more"
 #override OBC_SEGMENT_003_DATA = "U=file:obcs.nc(u),V=file:obcs.nc(v),SSH=file:obcs.nc(zeta),TEMP=file:obcs.nc(temp),SALT=file:obcs.nc(salt),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),... 40 more"
-
+```
 
 ### Goal
 Query the OBGC modules for this info rather than read it from MOM_override. 
