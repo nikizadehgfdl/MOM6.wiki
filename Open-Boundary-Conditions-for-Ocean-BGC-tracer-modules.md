@@ -1,29 +1,29 @@
 ## Design notes for querying OBGC modules for OBC properties of tracers
 We intend to query the OBGC modules for properties such as the boundary condition filenames and variables to be read for segment data.
-E.g., the generic tracer gtr1 has the following properties known to its modules and we want to pass on this information to MOM6
-```
-gtr1_OBC_SEGMENT_001_DATA_FILE = "obcs_001.nc"
-gtr1_OBC_SEGMENT_001_DATA_VAR = "salt"
-gtr1_OBC_SEGMENT_002_DATA _FILE= "obcs_002.nc"
-gtr1_OBC_SEGMENT_002_DATA_VAR = "salt"
-gtr1_OBC_SEGMENT_003_DATA _FILE= "obcs_003.nc"
-gtr1_OBC_SEGMENT_003_DATA_VAR = "salt"
-```
- 
+
+### Current Scheme
+Use MOM6 get_param mechanism to get the properties from MOM_override. 
+This could get tedious for 50 or so OBGC tracers in COBALT.
+E.g.,
+#override OBC_SEGMENT_001_DATA = "U=file:obcs.nc(u),V=file:obcs.nc(v),SSH=file:obcs.nc(zeta),TEMP=file:obcs.nc(temp),SALT=file:obcs.nc(salt),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),... 40 more"
+#override OBC_SEGMENT_002_DATA = "U=file:obcs.nc(u),V=file:obcs.nc(v),SSH=file:obcs.nc(zeta),TEMP=file:obcs.nc(temp),SALT=file:obcs.nc(salt),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),... 40 more"
+#override OBC_SEGMENT_003_DATA = "U=file:obcs.nc(u),V=file:obcs.nc(v),SSH=file:obcs.nc(zeta),TEMP=file:obcs.nc(temp),SALT=file:obcs.nc(salt),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),OBGC1=file:obgcs.nc(obgc1),... 40 more"
+
 
 ### Goal
-Currently MOM6 can read the above info directly from its input paramfile (MOM_override).
-The goal is to query the OBGC modules for this info rather than read it from MOM_override. 
+Query the OBGC modules for this info rather than read it from MOM_override. 
+Ocean-BGC has its own mechanism to set these when tracers are added in source code and runtime override if necessary. 
+ 
+### Where to put the query calls?
 
-### Call Stack
-Currently this happens in the following call stack:
+Currently call stack:
 
 ```
 ocean_model_init:
   initialize_MOM:(MOM.F90)
     MOM_initialize_fixed:
       open_boundary_config:
-        initialize_segment_data:
+        initialize_segment_data:                              <-- This is where it happens via MOM6 getparam
           allocate(segment%field(segment%num_fields))
           _allocate/init src buffers for the fields to be read later_	
     ... 
@@ -33,7 +33,7 @@ ocean_model_init:
     register_tracer(T&S)
     register_temp_salt_segments
     ...
-    call_tracer_register(tracer/MOM_tracer_flow_control.F90)
+    call_tracer_register(tracer/MOM_tracer_flow_control.F90) <-- This is where we first know about OBGC tracers
       register_MOM_generic_tracer
         setup CS%tracer_Reg
      _At this point CS%tracer_Reg has all the tracers and can be queried._
