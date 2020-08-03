@@ -49,7 +49,7 @@ ocean_model_init:
      _At this point CS%tracer_Reg has all the tracers and can be queried._
     ...
     open_boundary_register_restarts
-
+    ...
     tracer_flow_control_init
 ```
 
@@ -83,6 +83,10 @@ ocean_model_init:
              allocate and initialize segment%field(segment%num_fields)
     ...
     open_boundary_register_restarts
+
+    ...
+    MOM_initialize_state     <-- Proposed location of initialize_segment_data, Matt's working on this. No need for dirty tricks if this works
+    ...
 
     tracer_flow_control_init
 ```
